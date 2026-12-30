@@ -32,3 +32,4 @@ jobs:
           v=$(cat version.txt)
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           gh release create "v$v" dist/*.exe dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "CM AdapterCAD $v" --notes-file CHANGELOG.md
+
