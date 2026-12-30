@@ -1,1 +1,1 @@
-{"name":"cm-adaptercad","version":"0.2.0","author":"C. Mihalik","private":true,"main":"main.cjs","dependencies":{"manifold-3d":"3.3.2"}}
+{"name":"cm-adaptercad","version":"0.3.0","author":"C. Mihalik","private":true,"main":"main.cjs","dependencies":{"manifold-3d":"3.3.2"}}

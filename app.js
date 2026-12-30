@@ -108,25 +108,55 @@ for(let [models,no,i,o] of [['RT001G RT0700C RT0702C DRT50','195559-1',32,38],['
  for(let model of models.split(' '))built.push({name:'Makita '+model+' · '+no,i,o,source:makita});
 built.push({name:'Triton TRA001 · Linksgewinde',thread:true,source:'https://triton.manymanuals.com/tools/tra-001/user-manual-10355/8'});
 let ownRecords=JSON.parse(localStorage.getItem('ports')||'[]'),list;
+built.push(...manufacturers);
+for(const item of built)item.brand??=item.name.split(' ')[0];
+built.sort((a,b)=>a.name.localeCompare(b.name,'de',{numeric:true}));
+for(const brand of new Set(built.map(x=>x.brand)))$('brand').add(new Option(brand,brand));
+const norm=t=>t.toLocaleLowerCase('de').replace(/[^a-z0-9äöüß]/g,'');
+const chosen=()=>list[$('records').selectedIndex];
+function reading(){
+ const r=chosen();if(!r)return {};
+ if(!r.source||r.thread)return r;
+ return {...r,o:$('mo').valueAsNumber,i:$('mi').valueAsNumber}
+}
+function valid(d){return Number.isFinite(d)&&d>=1&&d<=500}
+function readiness(){
+ const r=reading(),bad=valid(r.i)&&valid(r.o)&&r.o<=r.i;
+ $('over').disabled=!r.thread&&(bad||!valid(r.o));$('insert').disabled=bad||!valid(r.i);
+ $('keep').disabled=bad||(!valid(r.i)&&!valid(r.o))
+}
 function selection(){
- let item=list[$('records').selectedIndex];
- $('details').textContent=!item?'Kein Treffer':item.thread?'38 mm Schlauch außen, Linksgewinde. Steigung, Profilhöhe und Kerndurchmesser unbekannt. Die Vorlage öffnet nur den Editor. Maße selbst eintragen.':(item.source?'Makita Zubehörkatalog 2026':'Eigenes Maß')+' · außen '+fmt(item.o)+' mm · innen '+fmt(item.i)+' mm';
+ const item=chosen();$('mo').value=item?.o??'';$('mi').value=item?.i??'';
+ $('details').textContent=!item?'Kein Treffer':item.thread?'38 mm Schlauch außen, Linksgewinde. Steigung und Profil selbst messen.':(item.note||(item.source?'Makita Zubehörkatalog 2026':'Eigene Messung'))+' '+(item.source&&!item.o?'Nur Systemhinweis. Für Aufschieben außen, für Einstecken innen messen.':['o','i'].filter(k=>valid(item[k])).map(k=>(k==='o'?'Außen ':'Innen ')+fmt(item[k])+' mm').join(' · '));
  $('source').hidden=!item?.source;if(item?.source)$('source').href=item.source;
- $('del').hidden=!item||!!item.source;$('over').disabled=!item;$('over').textContent=item?.thread?'Zum Gewindeeditor':'A aufschieben';$('insert').hidden=!!item?.thread;$('insert').disabled=!item
+ $('del').hidden=!item||!!item.source;$('over').textContent=item?.thread?'Zum Gewindeeditor':'A aufschieben';$('insert').hidden=!!item?.thread;
+ $('measurebox').hidden=!item?.source||!!item.thread;readiness()
 }
 function search(){
- list=[...ownRecords,...built].filter(r=>$('query').value.toLowerCase().split(/\s+/).every(t=>r.name.toLowerCase().includes(t)));
- $('records').replaceChildren(...list.map(r=>new Option(r.name)));$('records').selectedIndex=0;selection()
+ let terms=$('query').value.trim().split(/\s+/).map(norm),brand=$('brand').value,kind=$('kind').value;
+ list=[...ownRecords,...built].filter(r=>{
+  if(brand&&(r.brand||r.name.split(' ')[0])!==brand)return false;
+  if(kind==='ready'&&!r.i&&!r.o||kind==='measure'&&(r.i||r.o)||kind==='mine'&&r.source)return false;
+  let str=norm(r.name+' '+(r.note||''));return terms.every(t=>str.includes(t))||str.includes(terms.join(''))
+ });
+ $('hits').textContent=list.length+' Treffer';
+ $('records').replaceChildren(...list.map(r=>new Option(r.name+(r.source?(r.thread?' · Gewinde':r.o?' · Maße':' · messen'):' · lokal'))));$('records').selectedIndex=0;selection()
 }
+$('brand').onchange=$('kind').onchange=search;
+$('mi').oninput=$('mo').oninput=readiness;
+$('keep').onclick=()=>{
+ const r=reading();ownRecords.unshift({name:r.name,brand:r.brand,i:valid(r.i)?r.i:null,o:valid(r.o)?r.o:null});
+ localStorage.setItem('ports',JSON.stringify(ownRecords));$('query').value='';$('kind').value='mine';search()
+};
 $('query').oninput=search;$('records').onchange=selection;$('db').onclick=()=>{search();$('catalog').showModal()};$('close').onclick=()=>$('catalog').close();
-$('add').onclick=()=>{let name=$('model').value.trim(),i=+$('int').value,o=+$('ext').value;if(!name||!(o>i&&i>=1&&o<=500))return alert('Name und gültige Durchmesser angeben.');ownRecords.unshift({name,i,o});localStorage.setItem('ports',JSON.stringify(ownRecords));$('query').value='';search()};
+$('add').onclick=()=>{let name=$('model').value.trim(),i=+$('int').value,o=+$('ext').value;if(!name||!(o>i&&i>=1&&o<=500))return alert('Name und gültige Durchmesser angeben.');ownRecords.unshift({name,i,o});localStorage.setItem('ports',JSON.stringify(ownRecords));$('brand').value='';$('kind').value='mine';$('query').value='';search()};
 $('del').onclick=()=>{if(confirm('Eigenen Eintrag löschen?')){ownRecords.splice(ownRecords.indexOf(list[$('records').selectedIndex]),1);localStorage.setItem('ports',JSON.stringify(ownRecords));search()}};
 function applyRecord(over){
- let item=list[$('records').selectedIndex],gap=$('gap').valueAsNumber,wall=(val().ao-val().ai)/2;
+ let item=reading(),gap=$('gap').valueAsNumber,wall=(val().ao-val().ai)/2;
  if(item.thread){$('type').value='thread';$('hand').selectedIndex=0;for(let k of ['ao','ai','p','e'])$(k).value='';ref='TRA001 · Schlauch 38 mm außen. Gewindemaße selbst messen.'}
  else{
  if(!(gap>=0&&gap<=5&&wall>=.3999))return alert('Spiel und Wand A prüfen.');
- let i=over?item.o+gap:item.i-gap-2*wall;
+ let i=over?item.o+gap:item.i-gap-2*wall;if(!(i>=1&&i+2*wall<=500))return alert('Durchmesser und Wandstärke prüfen.');
  if(type()==='thread')$('type').value='round';
  $('ai').value=+i.toFixed(4);$('ao').value=+(i+2*wall).toFixed(4);ref='Ausgangsmaße aus '+item.name+' · '+fmt(gap)+' mm Spiel am Ø.'
  }

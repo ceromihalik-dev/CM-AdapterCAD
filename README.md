@@ -23,6 +23,23 @@ Setup bei geschlossener Anwendung ausführen. Die Installation erfolgt im Benutz
 - Rund auf rechteckig mit frei einstellbarer Wand am Rechteck.
 - Experimentelles eingängiges Außengewinde links oder rechts mit vereinfachtem Trapezprofil. Keine Garantie für ein bestimmtes Schlauchprofil oder Normgewinde. Probe A erzeugt bis zu drei Gänge und einen kurzen Auslauf.
 
+## Erweiterter Maschinenkatalog
+
+Version 0.3.0 enthält 71 Einträge einschließlich Zubehör und Baureihen. 19 enthalten Durchmesser für beide Steckrichtungen, 51 enthalten Systemhinweise und einer führt zum Gewindeeditor. Die Originalquellen stehen in catalog.js und im Dialog. Für die neuen Marken sind folgende Anzahlen hinterlegt.
+
+| Hersteller | Einträge |
+|---|---:|
+| Bosch Professional | 22 |
+| Festool | 4 |
+| Metabo | 6 |
+| SKIL | 3 |
+| Einhell | 6 |
+| DeWalt | 5 |
+| Mirka | 5 |
+| Milwaukee | 2 |
+
+Bei einer glatten, runden Passfläche den Außendurchmesser für das Aufschieben oder den Innendurchmesser für das Einstecken eintragen. Im Dialog können Vorbelegungen vor dem Übernehmen geändert werden. Über „Messung als eigenen Eintrag speichern“ bleibt die Korrektur lokal erhalten. Bei proprietären Anschlüssen wie AirLock oder DEK 26 muss ein geeigneter runder Übergang vorhanden sein. Das Programm rekonstruiert keine Rasten oder Bajonette. Nennweiten und Schlauchgrößen sind keine Passmaße.
+
 ## Datenquellen
 
 [Makita Zubehörkatalog 2026](https://cdn.citiesapps.com/pages/00c99d3100949bbce6f2eb46/page-file-system/1774010023663_Makita_Zubehorkatalog_2026.pdf) im Abschnitt Fräsmodule. 17 Zuordnungen für 13 Modelle. Der montierte Stutzen entscheidet. 195559-1 innen 32 und außen 38 mm, 194733-8 und 194934-8 innen 32 und außen 37 mm, 122615-4 innen 25 und außen 30 mm. Händlerangaben weichen teils ab. Immer nachmessen.

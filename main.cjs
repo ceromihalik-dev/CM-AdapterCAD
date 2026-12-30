@@ -32,7 +32,7 @@ else app.whenReady().then(()=>{
  session.defaultSession.setPermissionRequestHandler((wc,p,cb)=>cb(false));
  win.webContents.on('will-navigate',e=>e.preventDefault());
  win.webContents.setWindowOpenHandler(({url})=>{
-  const u=new URL(url);if(u.protocol==='https:'&&['github.com','www.paypal.com','cdn.citiesapps.com','triton.manymanuals.com'].includes(u.hostname))shell.openExternal(url);
+  const u=new URL(url);if(u.protocol==='https:'&&['github.com','www.paypal.com','cdn.citiesapps.com','triton.manymanuals.com','www.festool.de','www.bosch-professional.com','www.metabo-service.com','www.metabo.com','www.kamody.cz','www.skil.com','www.einhell.de','www.dewalt.de','www.mirka.com','de.milwaukeetool.eu','www.milwaukeetool.eu'].includes(u.hostname))shell.openExternal(url);
   return {action:'deny'}
  });
  win.loadFile('index.html')

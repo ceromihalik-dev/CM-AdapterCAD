@@ -15,7 +15,7 @@ with zipfile.ZipFile(src) as z:z.extractall(root)
 app.mkdir(parents=True)
 import icon
 shutil.copy('adapter.ico',app)
-for f in ['app.js','geometry.js','index.html','main.cjs','updates.cjs','preload.cjs','package.json']:shutil.copy(f,app)
+for f in ['catalog.js','app.js','geometry.js','index.html','main.cjs','updates.cjs','preload.cjs','package.json']:shutil.copy(f,app)
 lib=Path('node_modules/manifold-3d')
 shutil.copy(lib/'LICENSE',app/'LICENSE-Manifold.txt')
 js=(lib/'manifold.js').read_text().replace('import.meta.url','document.currentScript.src').replace('export default Module;','')

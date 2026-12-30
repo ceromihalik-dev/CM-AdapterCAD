@@ -28,3 +28,16 @@ with sync_playwright() as pw:
  p.click('#db');p.fill('#query','RT0702C 195559');p.click('#over');assert p.input_value('#ai')=='38.3'
  p.click('#db');p.fill('#query','TRA001');p.click('#over');assert p.is_disabled('#export')
  assert not errors
+ p.reload();p.wait_for_selector('#export:enabled');p.click('#db')
+ assert p.locator('#records option').count()==71
+ for brand in ['Bosch','Festool','SKIL','Metabo','Milwaukee','DeWalt','Einhell','Mirka','Triton','Makita']:
+  p.select_option('#brand',brand);assert p.locator('#records option').count()
+ p.select_option('#brand','Bosch');p.fill('#query','gts10xc');assert p.locator('#records option').count()==1
+ assert p.is_disabled('#over') and p.is_disabled('#insert')
+ p.fill('#mo','38.1');assert p.is_enabled('#over') and p.is_disabled('#insert')
+ p.click('#keep');p.click('#over');assert p.input_value('#ai')=='38.4'
+ p.reload();p.wait_for_selector('#export:enabled');p.click('#db');p.select_option('#kind','mine');assert p.locator('#records option').count()==1
+ p.on('dialog',lambda d:d.accept());p.click('#del');assert not p.locator('#records option').count()
+ p.select_option('#kind','');p.fill('#query','dh330');assert p.input_value('#mo')=='102';p.click('#insert');assert p.input_value('#ao')=='63.7'
+ assert not errors
+ print('Katalog OK')
